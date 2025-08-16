@@ -15,18 +15,24 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component, Prop } from 'vue-property-decorator'
+import { defineComponent, PropType, toRefs } from '@nuxtjs/composition-api'
 
-@Component
-export default class extends Vue {
-  @Prop(Number) width!: number
-  @Prop(Number) height!: number
-  @Prop(Function) lontrans!: Function
-  @Prop(Function) lattrans!: Function
+export default defineComponent({
+  props: {
+    width: { type: Number, required: true },
+    height: { type: Number, required: true },
+    lontrans: { type: Function as PropType<d3.ScaleLinear<number, number, never>>, required: true },
+    lattrans: { type: Function as PropType<d3.ScaleLinear<number, number, never>>, required: true },
+  },
+  setup(props) {
+    const { lontrans, lattrans } = toRefs(props)
 
-  getLon = (i: number) => this.lontrans(i * 0.01 + 121.28)
-  getLat = (i: number) => this.lattrans(i * 0.01 +  24.67)
-}
+    const getLon = (i: number) => lontrans.value(i * 0.01 + 121.28)
+    const getLat = (i: number) => lattrans.value(i * 0.01 +  24.67)
+
+    return { getLon, getLat }
+  },
+})
 </script>
 
 <style lang="sass" scoped>

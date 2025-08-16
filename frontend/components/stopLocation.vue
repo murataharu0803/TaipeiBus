@@ -15,22 +15,31 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component, Prop } from 'vue-property-decorator'
-import { BusStopGroup } from '~/util/busDataType'
+import { defineComponent, onMounted, PropType, ref, toRefs } from '@nuxtjs/composition-api'
+
+import { BusStopGroup } from '@/util/busDataType'
 
 import { getData, DataType } from '../util'
 
-@Component
-export default class extends Vue {
-  @Prop(Function) lontrans!: Function
-  @Prop(Function) lattrans!: Function
+export default defineComponent({
+  props: {
+    lontrans: { type: Function as PropType<d3.ScaleLinear<number, number, never>>, required: true },
+    lattrans: { type: Function as PropType<d3.ScaleLinear<number, number, never>>, required: true },
+  },
+  setup(props) {
+    const { lontrans, lattrans } = toRefs(props)
 
-  stopLocations = [] as any[]
-  async mounted() {
-    const data = await getData<BusStopGroup>(DataType.StopGroup)
-    this.stopLocations = data
-  }
-}
+    const getLon = (i: number) => lontrans.value(i * 0.01 + 121.28)
+    const getLat = (i: number) => lattrans.value(i * 0.01 +  24.67)
+
+    const stopLocations = ref<Array<any>>([])
+
+    onMounted(async() => {
+    })
+
+    return { stopLocations }
+  },
+})
 </script>
 
 <style lang="sass" scoped>
